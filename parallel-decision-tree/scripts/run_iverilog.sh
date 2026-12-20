@@ -4,7 +4,7 @@ set -eu
 PROJECT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 BUILD_DIR="$PROJECT_DIR/build"
 COMMON_RTL="$PROJECT_DIR/rtl/common/I_Memory_ext.v $PROJECT_DIR/rtl/common/ad_ro.v $PROJECT_DIR/rtl/common/decision_tree.v $PROJECT_DIR/rtl/common/logic_param_prefetch.v"
-SIX_RTL="$PROJECT_DIR/rtl/recovered_6state/top_prefetch_un3.v"
+SIX_RTL="$PROJECT_DIR/rtl/fsm_6state/top_prefetch_un3.v"
 FOUR_RTL="$PROJECT_DIR/rtl/refined_4state/top_prefetch_un3_4state.v"
 
 mkdir -p "$BUILD_DIR"

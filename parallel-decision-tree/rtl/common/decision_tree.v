@@ -45,7 +45,7 @@ module decision_tree #(
         end
 
         // One-hot Q4.4 coefficients. Every internal node compares one feature
-        // with zero while retaining the recovered M2 dot-product data path.
+        // with zero using the M2 dot-product data path.
         a_memory[(0*ATTR_NUM)+0]  = 16;
         a_memory[(1*ATTR_NUM)+1]  = 16;
         a_memory[(2*ATTR_NUM)+1]  = 16;
@@ -55,7 +55,7 @@ module decision_tree #(
         a_memory[(7*ATTR_NUM)+3]  = 16;
         a_memory[(12*ATTR_NUM)+3] = 16;
 
-        // Reconstructed leaf-class map. 2'b11 is reserved as INVALID_CLASS,
+        // Leaf classes for the regression tree. 2'b11 is reserved as INVALID_CLASS,
         // so the regression tree uses class IDs 0, 1 and 2.
         c_memory[4]  = 2'd0;
         c_memory[8]  = 2'd1;

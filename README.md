@@ -74,7 +74,7 @@
 
 | Implementation | Control Flow | Role |
 |---|---|---|
-| [6-state FSM](./parallel-decision-tree/rtl/recovered_6state/top_prefetch_un3.v) | `IDLE → LOAD → PREFETCH → DECIDE → DONE → ADVANCE` | 직접 설계한 6-state 탐색 제어 |
+| [6-state FSM](./parallel-decision-tree/rtl/fsm_6state/top_prefetch_un3.v) | `IDLE → LOAD → PREFETCH → DECIDE → DONE → ADVANCE` | 직접 설계한 6-state 탐색 제어 |
 | [4-state FSM](./parallel-decision-tree/rtl/refined_4state/top_prefetch_un3_4state.v) | `LOAD → COMPARE → DECISION → DONE` | 직접 설계한 4-state 탐색 제어 · 논문에 기재 |
 | Submitted paper specification | `LOAD → COMPARE → DECISION → DONE` | 최종 제출 논문에 명시된 제어 흐름 |
 
@@ -189,7 +189,7 @@ bash parallel-decision-tree/scripts/run_iverilog.sh
 parallel-decision-tree/
 ├── rtl/
 │   ├── common/              # I-Memory, address, decision unit, selection logic
-│   ├── recovered_6state/    # 6-state controller
+│   ├── fsm_6state/          # 6-state controller
 │   └── refined_4state/      # 4-state controller used in the paper
 ├── tb/                      # 37-vector and equivalence tests
 ├── scripts/                 # Icarus Verilog regression
@@ -201,7 +201,7 @@ parallel-decision-tree/
 
 ### 설계·검증 자료
 
-RTL 구조와 입력 벡터 구성은 [설계·검증 자료](./parallel-decision-tree/docs/recovery-notes.md), 논문의 클록·비교 구조는 [실험 조건](./parallel-decision-tree/docs/paper-reference.md)에서 확인할 수 있습니다.
+RTL 구조와 입력 벡터 구성은 [RTL 검증 조건](./parallel-decision-tree/docs/rtl-verification.md), 논문의 클록·비교 구조는 [실험 조건](./parallel-decision-tree/docs/paper-reference.md)에서 확인할 수 있습니다.
 
 <a id="project-links"></a>
 
@@ -209,10 +209,10 @@ RTL 구조와 입력 벡터 구성은 [설계·검증 자료](./parallel-decisio
 
 - [Detailed Project README](./parallel-decision-tree/README.md)
 - [Paper Reference](./parallel-decision-tree/docs/paper-reference.md)
-- [6-state RTL](./parallel-decision-tree/rtl/recovered_6state)
+- [6-state RTL](./parallel-decision-tree/rtl/fsm_6state)
 - [4-state RTL](./parallel-decision-tree/rtl/refined_4state)
 - [Testbenches](./parallel-decision-tree/tb)
-- [RTL 설계·검증 자료](./parallel-decision-tree/docs/recovery-notes.md)
+- [RTL 검증 조건](./parallel-decision-tree/docs/rtl-verification.md)
 
 
 [CI 실행 기록](https://github.com/lsy49055089/Parallel-Decision-Tree-Hardware/actions/workflows/verilog-ci.yml)

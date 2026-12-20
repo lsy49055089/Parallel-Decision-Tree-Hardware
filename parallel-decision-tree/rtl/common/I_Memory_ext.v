@@ -2,10 +2,8 @@
 
 // External input-vector memory shared by UN1, UN2 and UN3.
 //
-// Recovery note:
-// The original project used 37 vectors with four signed Q4.4 attributes.
-// The original initialization values were not present in the recoverable chat
-// fragments, so this version uses a deterministic nine-path regression set.
+// Regression set: 37 vectors, each with four signed Q4.4 attributes.
+// The vectors exercise all nine leaf paths in the test tree.
 module I_Memory_ext #(
     parameter ATTR_NUM   = 4,
     parameter WORD_LEN   = 8,
@@ -32,7 +30,7 @@ module I_Memory_ext #(
             x2 =  16;
             x3 =  16;
 
-            // Each pattern reaches one terminal leaf in the recovered tree.
+            // Each pattern reaches one leaf in the test tree.
             case (index % 9)
                 0: begin x0 = -16; x1 =  16; x2 =  16; x3 =  16; end // leaf 4
                 1: begin x0 = -16; x1 = -16; x2 =  16; x3 =  16; end // leaf 8

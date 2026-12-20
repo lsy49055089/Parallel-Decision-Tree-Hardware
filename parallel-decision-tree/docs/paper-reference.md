@@ -54,7 +54,7 @@ The final paper and poster both present this four-state flow. The repository's `
 | Effective frequency | 76.3 MHz | 76.3 MHz | same |
 | Total on-chip power | 0.084 W | 0.229 W | 2.73× |
 
-The paper states that the 13.10 ns timing constraint is met with WNS > 0. These values are historical paper results and have not yet been reproduced from the reconstructed RTL.
+The paper reports WNS > 0 at a clock period of 13.10 ns. The synthesis and timing figures above come from the paper. Vivado synthesis and timing analysis have not been run again on the RTL in this repository.
 
 ## Paper-Reported Traversal Cycles
 

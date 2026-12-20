@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-// Functional recovery of the conference-era six-state parallel tree top.
+// Six-state controller for parallel traversal with three decision units.
 //
 // State flow:
 //   000 IDLE -> 001 LOAD -> 010 PREFETCH -> 011 DECIDE

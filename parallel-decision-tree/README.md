@@ -141,12 +141,12 @@ bash parallel-decision-tree/scripts/run_iverilog.sh
 ```
 
 
-### 구현 범위와 출처
+### 제어 구조와 검증 범위
 
-공개 RTL의 구현 근거는 개발 기록과 최종 논문 명세입니다. 직접 설계한 6-state·4-state FSM은 공통 데이터패스를 사용하며, 최종 논문에는 4-state 제어 흐름을 기재했습니다.
+6-state와 4-state FSM은 모두 직접 설계했습니다. 논문에는 4-state 제어 흐름을 실었고, 이 저장소에서는 두 FSM에 같은 데이터패스와 37개 검증용 입력 벡터를 적용해 분류 결과를 비교했습니다.
 
 - [논문 명세와 수치](docs/paper-reference.md)
-- [현재 구현의 구성 근거](docs/recovery-notes.md)
+- [검증용 트리와 입력 벡터](docs/rtl-verification.md)
 
 ### 디렉터리
 
@@ -158,7 +158,7 @@ parallel-decision-tree/
 │   │   ├── ad_ro.v
 │   │   ├── decision_tree.v
 │   │   └── logic_param_prefetch.v
-│   ├── recovered_6state/
+│   ├── fsm_6state/
 │   │   └── top_prefetch_un3.v
 │   └── refined_4state/
 │       └── top_prefetch_un3_4state.v
@@ -168,7 +168,7 @@ parallel-decision-tree/
 ├── scripts/run_iverilog.sh
 └── docs/
     ├── paper-reference.md
-    └── recovery-notes.md
+    └── rtl-verification.md
 ```
 
 

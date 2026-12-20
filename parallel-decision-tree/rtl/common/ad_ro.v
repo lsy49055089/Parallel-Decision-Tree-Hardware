@@ -1,8 +1,8 @@
 `timescale 1ns/1ps
 
 // Shared, read-only child-address memory with three combinational read ports.
-// The internal-node set (0,1,2,3,5,6,7,12) is recovered from the final TB
-// discussion. All other addresses are terminal leaves.
+// Nodes 0, 1, 2, 3, 5, 6, 7 and 12 have children in the test tree.
+// The other nodes in the tree are leaves.
 module ad_ro #(
     parameter ND_NUM_ENC = 5
 )(

@@ -22,7 +22,7 @@ module logic_param_prefetch #(
     localparam [CLASS_ENC-1:0]  INVALID_CLASS = {CLASS_ENC{1'b1}};
     localparam [ND_NUM_ENC-1:0] INVALID_NODE  = {ND_NUM_ENC{1'b1}};
 
-    // Final recovered revision: a valid C-Memory result resolves a leaf.
+    // A valid class from C-Memory identifies a leaf.
     // The AD ports remain in the interface for compatibility/debugging.
     wire is_resolved_UN2 = (UN2_class != INVALID_CLASS);
     wire is_resolved_UN3 = (UN3_class != INVALID_CLASS);
