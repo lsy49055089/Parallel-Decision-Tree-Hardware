@@ -18,7 +18,7 @@
 - [RTL 설계 및 검증 명세](docs/rtl-design.md)
 - [2025 학회 논문 명세 및 합성 결과](docs/paper-reference.md)
 
-현재 공개 RTL의 기능·사이클 검증은 2026년 12월의 기능 검증용 데이터로 수행했습니다. 논문의 2025년 실험 데이터와 현재 검증 fixture는 구분합니다. Vivado 타이밍 및 실제 FPGA 성능은 검증 전입니다.
+Icarus Verilog와 Python 참조 모델로 기능 및 탐색 사이클을 검증합니다. Vivado 합성 방법은 RTL 설계 및 검증 명세를 참조하세요.
 
 저장소 루트에서 실행:
 

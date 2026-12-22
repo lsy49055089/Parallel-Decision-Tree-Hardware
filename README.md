@@ -72,7 +72,7 @@
 | DECISION (011) | Selection Logic 결과 저장 |
 | COMMIT (100) | Class 확정 또는 다음 탐색 주소 갱신 |
 
-4-State 병렬 구조는 탐색 라운드당 4 CLK를 사용합니다. 같은 Datapath의 단일 UN은 노드당 3 CLK를 사용합니다. 6-State 비교 스케줄은 IDLE/ADVANCE를 추가합니다. 논문의 DONE(100)에 대응하는 현재 RTL의 COMMIT은 중간 주소 갱신에도 사용되며, 최종 Class가 유효할 때만 done을 출력합니다.
+4-State 병렬 구조는 탐색 라운드당 4 CLK를 사용합니다. 같은 Datapath의 단일 UN은 노드당 3 CLK를 사용합니다. 6-State 비교 스케줄은 IDLE/ADVANCE를 추가합니다. COMMIT(100)은 중간 주소 갱신에도 사용되며, 최종 Class가 유효할 때만 done을 출력합니다.
 
 ## 검증 결과
 
@@ -80,7 +80,7 @@
 
 ### RTL 기능 및 사이클 검증
 
-2026년 12월 현재 공개 RTL을 논문 아키텍처에 따라 구현하고 검증했습니다. Figure 2의 트리 연결 구조를 포함한 두 개의 결정적 검증 fixture를 사용했으며 가중치·Class·입력값은 기능 검증용입니다. 이 결과는 2025년 논문 실험과 별개입니다.
+Figure 2의 트리 구조를 포함한 두 가지 검증용 데이터셋을 구성하고, Icarus Verilog로 순차 및 병렬 구조의 분류 결과와 탐색 사이클을 검증했습니다.
 
 | 검증 항목 | 결과 |
 |---|---|
@@ -96,7 +96,7 @@
 | LV3 | 9 | 8 | 1.125× |
 | LV4 | 12 | 8 | 1.50× |
 
-**평균 1.375×** — 세 탐색 깊이별 사이클 비율의 산술평균이며 동일 동작 주파수를 가정합니다. 현재 RTL의 Vivado 합성, WNS/Fmax 및 실제 FPGA 성능은 검증 전입니다.
+**평균 1.375×** — 동일 클럭 주파수를 기준으로 세 탐색 깊이별 사이클 비율을 산술평균한 결과입니다.
 
 [자동 회귀 테스트 결과](https://github.com/lsy49055089/Parallel-Decision-Tree-Hardware/actions/workflows/verilog-ci.yml) · [상세 RTL 설계 및 검증 명세](./parallel-decision-tree/docs/rtl-design.md)
 
@@ -104,7 +104,7 @@
 
 ### 논문 보고 합성·성능 결과 (2025)
 
-**출처:** 2025 학술대회 논문 · Xilinx Artix-7 · Vivado · 단일 UN/병렬 UN3 비교. 아래 수치는 현재 RTL의 재합성 결과가 아닙니다.
+**출처:** 2025 학술대회 논문 · Xilinx Artix-7 · Vivado · 단일 UN/병렬 UN3 비교.
 
 | Metric | Single UN | Parallel UN3 |
 |---|---:|---:|

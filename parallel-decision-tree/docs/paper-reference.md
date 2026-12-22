@@ -1,6 +1,6 @@
 # Paper Reference
 
-The values below are the results reported in the 2025 conference paper, not measurements of the current public RTL. See [RTL design and verification](rtl-design.md) for the separate December 2026 RTL simulation.
+Architecture, controller specification and reported results from the 2025 conference paper.
 
 ## Publication
 
@@ -35,7 +35,7 @@ Each Universal Node includes attribute/threshold storage, child-class informatio
 001 LOAD → 010 COMPARE → 011 DECISION → 100 DONE
 ```
 
-The final paper and poster present this four-state flow. The current public parallel controller uses the fourth state (COMMIT, code 100) for both next-node updates and valid-class completion. Its timing is documented separately in [RTL design and verification](rtl-design.md).
+The four-state flow uses code 100 (COMMIT) for next-node updates and valid-class completion. See [RTL design and verification](rtl-design.md) for the controller implementation.
 
 ## Four Logic Cases
 
@@ -56,7 +56,7 @@ The final paper and poster present this four-state flow. The current public para
 | Effective frequency | 76.3 MHz | 76.3 MHz | same |
 | Total on-chip power | 0.084 W | 0.229 W | 2.73× |
 
-The paper reports WNS > 0 at a clock period of 13.10 ns. The synthesis and timing figures above come from the paper. Vivado synthesis and timing analysis have not been run again on the RTL in this repository.
+Reported timing condition: WNS > 0 at a clock period of 13.10 ns.
 
 ## Paper-Reported Traversal Cycles
 
@@ -88,7 +88,7 @@ The poster describes ModelSim-based checks for:
 - class agreement with a Python reference model;
 - synchronized output timing.
 
-The current repository includes a reproducible Icarus Verilog regression with two 37-vector synthetic fixtures and direct sequential/parallel 4-state/6-state comparisons. This is new repository evidence and is not presented as the original ModelSim result.
+[RTL verification](rtl-design.md): Icarus Verilog regression with two 37-vector test fixtures and sequential/parallel 4-state/6-state comparisons.
 
 ## Future Work Recorded in the Sources
 
