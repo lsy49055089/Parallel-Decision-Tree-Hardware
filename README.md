@@ -42,7 +42,7 @@
 ### 시스템 구조
 
 <p align="center">
-  <img src="./assets/parallel-decision-tree-architecture-monochrome.png" alt="Parallel Decision Tree architecture" width="100%">
+  <img src="./assets/parallel-decision-tree-architecture-done.png" alt="Parallel Decision Tree architecture" width="100%">
 </p>
 
 - 공유 I-Memory와 AD-Memory에서 입력 및 노드 주소를 세 UN에 전달합니다.
@@ -70,9 +70,9 @@
 | LOAD (001) | 입력과 주소를 레지스터에 저장 |
 | COMPARE (010) | 세 UN 병렬 연산 결과 저장 |
 | DECISION (011) | Selection Logic 결과 저장 |
-| COMMIT (100) | Class 확정 또는 다음 탐색 주소 갱신 |
+| DONE (100) | Class 확정 또는 다음 탐색 주소 갱신 |
 
-4-State 병렬 구조는 탐색 라운드당 4 CLK를 사용합니다. 같은 Datapath의 단일 UN은 노드당 3 CLK를 사용합니다. 6-State 비교 스케줄은 IDLE/ADVANCE를 추가합니다. COMMIT(100)은 중간 주소 갱신에도 사용되며, 최종 Class가 유효할 때만 done을 출력합니다.
+4-State 병렬 구조는 탐색 라운드당 4 CLK를 사용합니다. 같은 Datapath의 단일 UN은 노드당 3 CLK를 사용합니다. 6-State 비교 스케줄은 IDLE/ADVANCE를 추가합니다. DONE(100)은 중간 주소 갱신에도 사용되며, 최종 Class가 유효할 때만 done을 출력합니다.
 
 ## 검증 결과
 

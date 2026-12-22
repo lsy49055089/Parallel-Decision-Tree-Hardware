@@ -35,7 +35,7 @@ Each Universal Node includes attribute/threshold storage, child-class informatio
 001 LOAD → 010 COMPARE → 011 DECISION → 100 DONE
 ```
 
-The four-state flow uses code 100 (COMMIT) for next-node updates and valid-class completion. See [RTL design and verification](rtl-design.md) for the controller implementation.
+The four-state flow uses code 100 (DONE) for next-node updates and valid-class completion. See [RTL design and verification](rtl-design.md) for the controller implementation.
 
 ## Four Logic Cases
 

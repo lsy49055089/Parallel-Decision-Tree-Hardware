@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // Three-UN parallel traversal controller.
-// Four clocks per traversal round: LOAD, COMPARE, DECISION, COMMIT.
-// COMMIT uses state code 100 for both intermediate and terminal rounds; done
+// Four clocks per traversal round: LOAD, COMPARE, DECISION, DONE.
+// DONE uses state code 100 for both intermediate and terminal rounds; done
 // pulses only when a valid class is committed. SIX_STATE adds idle/advance
 // scheduling without changing the traversal datapath.
 module parallel_un3 #(parameter PAPER_TREE=0, SIX_STATE=0)(
@@ -19,7 +19,7 @@ module parallel_un3 #(parameter PAPER_TREE=0, SIX_STATE=0)(
     output reg [4:0] leaf_node_dbg
 );
     localparam S_IDLE=3'b000,S_LOAD=3'b001,S_COMPARE=3'b010,
-               S_DECISION=3'b011,S_COMMIT=3'b100,S_ADVANCE=3'b101;
+               S_DECISION=3'b011,S_DONE=3'b100,S_ADVANCE=3'b101;
     reg [5:0] last_q;
     reg multi_q;
     wire [31:0] x_mem;
@@ -123,9 +123,9 @@ module parallel_un3 #(parameter PAPER_TREE=0, SIX_STATE=0)(
                     // Independent leaf-ID trace for verification, not functional selection.
                     sel_leaf_addr_q<=sel_leaf ? (sel_step==1 ? (d1_q ? pr_q : pl_q) :
                         (d1_q ? (d3_q ? rr_q : rl_q) : (d2_q ? lr_q : ll_q))) : 5'd31;
-                    state_dbg<=S_COMMIT;
+                    state_dbg<=S_DONE;
                 end
-                S_COMMIT: begin
+                S_DONE: begin
                     if(done) begin
                         if(SIX_STATE) state_dbg<=S_ADVANCE;
                         else advance_batch;

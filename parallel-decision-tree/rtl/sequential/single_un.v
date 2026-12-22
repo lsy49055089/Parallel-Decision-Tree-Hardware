@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 // Fair sequential reference using the same fixture and UN datapath.
-// Three clocks per internal node: LOAD -> COMPARE -> COMMIT.
+// Three clocks per internal node: LOAD -> COMPARE -> DONE.
 module single_un #(parameter PAPER_TREE=0)(
     input wire clock,reset,start,
     input wire [5:0] vector_id,
@@ -10,7 +10,7 @@ module single_un #(parameter PAPER_TREE=0)(
     output reg vector_start_dbg,round_commit_dbg,
     output reg [4:0] leaf_node_dbg
 );
-    localparam IDLE=2'd0,LOAD=2'd1,COMPARE=2'd2,COMMIT=2'd3;
+    localparam IDLE=2'd0,LOAD=2'd1,COMPARE=2'd2,DONE=2'd3;
     reg [1:0] state;
     reg [5:0] vec_q;
     wire [31:0] x_mem;
@@ -41,8 +41,8 @@ module single_un #(parameter PAPER_TREE=0)(
                         result_class<=3; leaf_node_dbg<=31; vector_start_dbg<=1; state<=LOAD; end
                 end
                 LOAD: begin x_q<=x_mem; node_q<=current_node; adL_q<=adL; adR_q<=adR; state<=COMPARE; end
-                COMPARE: begin valid_q<=valid; cls_q<=cls; nxt_q<=nxt; selected_ad_q<=direction ? adR_q : adL_q; state<=COMMIT; end
-                COMMIT: begin
+                COMPARE: begin valid_q<=valid; cls_q<=cls; nxt_q<=nxt; selected_ad_q<=direction ? adR_q : adL_q; state<=DONE; end
+                DONE: begin
                     if(valid_q) begin
                         round_commit_dbg<=1;
                         if(cls_q!=3) begin result_class<=cls_q; leaf_node_dbg<=selected_ad_q; busy<=0; done<=1; state<=IDLE; end

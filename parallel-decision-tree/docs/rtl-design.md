@@ -24,11 +24,11 @@
 | t1 | LOAD (001) | input/address registers |
 | t2 | COMPARE (010) | 3-UN registered results |
 | t3 | DECISION (011) | registered selection |
-| t4 | COMMIT (100) | next node or final valid class |
+| t4 | DONE (100) | next node or final valid class |
 
-COMMIT은 논문의 DONE 코드 100을 사용하되 중간 탐색에서는 done=0이다. 최종 Class commit에서만 done=1이며, 중간 다음 round의 LOAD는 t5에서 수행한다. start acceptance에서 결과 valid까지 edge 차이를 측정한다. Batch 전환 시의 스케줄링 오버헤드는 따로 측정한다.
+DONE은 논문의 상태 코드 100을 사용하며 중간 탐색에서는 done=0이다. 최종 Class가 유효할 때만 done=1이며, 중간 다음 round의 LOAD는 t5에서 수행한다. start acceptance에서 결과 valid까지 edge 차이를 측정한다. Batch 전환 시의 스케줄링 오버헤드는 따로 측정한다.
 SIX_STATE=1은 IDLE/ADVANCE 제어를 추가한 비교용 스케줄이다.
-단일 UN 기준선도 동일한 데이터, M2, Decision으로 LOAD/COMPARE/COMMIT 3 clocks/node를 갖도록 구성하였다.
+단일 UN 기준선도 동일한 데이터, M2, Decision으로 LOAD/COMPARE/DONE 3 clocks/node를 갖도록 구성하였다.
 
 ## Fixture
 
