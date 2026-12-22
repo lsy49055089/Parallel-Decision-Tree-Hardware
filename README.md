@@ -15,11 +15,24 @@
 
 ## 논문 기반 개선 RTL V3
 
-2026년 재구성 버전은 논문 Figure 2 주소 구조, CL/CR 기반 조기 분류, fixed-point 연산 및 병렬 탐색 4-clock 목표를 별도 구현합니다. 기존 6-state/4-state RTL과 검증 기록은 이전 구현의 기록으로 보존됩니다. 2025년 논문 보고값은 이 개선본의 실측 성능이 아닙니다.
+2026년 재구성 버전은 논문 Figure 2 주소 구조, CL/CR 기반 조기 분류, fixed-point 연산 및 병렬 탐색 4-clock 탐색을 별도 구현하고 Icarus RTL 시뮬레이션으로 검증했습니다. 기존 6-state/4-state RTL과 검증 기록은 이전 구현의 기록으로 보존됩니다. 2025년 논문 보고값은 이 개선본의 실측 성능이 아닙니다.
 
 - [V3 설계·검증 명세](./parallel-decision-tree/docs/paper-v3-restoration.md)
 - [V3 RTL](./parallel-decision-tree/rtl/paper_v3)
 - [V3 테스트 실행](./parallel-decision-tree/scripts/run_v3.sh)
+### V3 시뮬레이션 측정 결과
+
+| Leaf depth | 동일 V3 단일 UN | V3 병렬 UN | 사이클 비율 |
+|---|---:|---:|---:|
+| LV2 | 6 | 4 | 1.50× |
+| LV3 | 9 | 8 | 1.125× |
+| LV4 | 12 | 8 | 1.50× |
+
+- 두 fixture 각각 37/37 분류 결과·최종 Leaf ID·탐색 경로/횟수 검증, 네 가지 Case 및 reset/invalid request 검사 통과.
+- 개선 4-state/6-state 배치 완료 edge 차이: 각각 312/348 cycles (37 vectors).
+- 위 세 레벨의 평균 사이클 개선 비율 1.375× (동일 클록 가정). **Vivado 재합성, WNS/Fmax 및 실제 FPGA 시간 개선은 미검증.**
+- [GitHub Actions V3 검증 run 20](https://github.com/lsy49055089/Parallel-Decision-Tree-Hardware/actions/runs/51131709853) · 검증 소스 `4bdb2f8fad15d99bd74de37c4b5d028d0223bf11`.
+
 
 ## 개요
 
@@ -35,7 +48,7 @@
 ## 담당 역할
 
 - 3-UN 병렬 Datapath와 탐색 제어 FSM 설계
-- 6-state·4-state FSM을 모두 직접 구현하고 분류 결과·동등성 검사
+- 탐색 제어 FSM 설계 및 공개 구현의 분류 결과·동등성 검사
 - 논문 작성과 제1저자 학술대회 발표
 
 
@@ -82,8 +95,8 @@
 
 | Implementation | Control Flow | Role |
 |---|---|---|
-| [6-state FSM](./parallel-decision-tree/rtl/fsm_6state/top_prefetch_un3.v) | `IDLE → LOAD → PREFETCH → DECIDE → DONE → ADVANCE` | 직접 설계한 6-state 탐색 제어 |
-| [4-state FSM](./parallel-decision-tree/rtl/refined_4state/top_prefetch_un3_4state.v) | `LOAD → COMPARE → DECISION → DONE` | 직접 설계한 4-state 탐색 제어 · 논문에 기재 |
+| [6-state FSM](./parallel-decision-tree/rtl/fsm_6state/top_prefetch_un3.v) | `IDLE → LOAD → PREFETCH → DECIDE → DONE → ADVANCE` | 이전 개발 기반 6-state 공개 구현 |
+| [4-state FSM](./parallel-decision-tree/rtl/refined_4state/top_prefetch_un3_4state.v) | `LOAD → COMPARE → DECISION → DONE` | 논문에서 정의한 4-state 흐름의 이전 공개 구현 |
 | Submitted paper specification | `LOAD → COMPARE → DECISION → DONE` | 최종 제출 논문에 명시된 제어 흐름 |
 
 두 버전은 I-Memory, AD-Memory, UN1–UN3, Logic으로 구성된 동일한 데이터패스를 공유합니다. 따라서 테스트에서는 각 FSM의 분류 결과와 완료 사이클을 동일한 조건에서 확인합니다.
@@ -131,7 +144,7 @@
 
 <a id="verification"></a>
 
-### RTL 분류·동등성 검사
+### 이전 공개 RTL 분류·동등성 검사 (legacy)
 
 검증 항목:
 
@@ -143,7 +156,7 @@
 <details>
 <summary><strong>두 FSM의 37개 입력 벡터 검증</strong></summary>
 
-6-state와 4-state는 모두 직접 설계한 제어 구현입니다. 동일한 Datapath와 입력으로 기능 동등성과 각 구현의 완료 사이클을 확인했습니다.
+이전 저장소의 6-state와 4-state 공개 구현에 동일한 Datapath와 입력을 적용한 기존 회귀 결과입니다. V3 결과와 구분합니다.
 
 | Verification | Result |
 |---|---:|
@@ -177,7 +190,7 @@
   <img src="./assets/decision-tree-conference-program.png" alt="2025 추계학술대회 발표 프로그램의 일시·장소와 P2-14 논문 제목·저자" width="900">
 </p>
 
-> **설계 범위:** 3-UN 병렬 Datapath와 6-state·4-state FSM을 모두 직접 설계했습니다. 최종 제출 논문은 `LOAD → COMPARE → DECISION → DONE`의 4-state 제어 흐름을 설명합니다.
+> **설계 범위:** 2025년 연구에서는 3-UN 병렬 Datapath와 탐색 제어 FSM을 설계했습니다. 최종 제출 논문은 `LOAD → COMPARE → DECISION → DONE`의 4-state 제어 흐름을 설명합니다.
 
 
 ## 실행 방법
@@ -198,7 +211,8 @@ parallel-decision-tree/
 ├── rtl/
 │   ├── common/              # I-Memory, address, decision unit, selection logic
 │   ├── fsm_6state/          # 6-state controller
-│   └── refined_4state/      # 4-state controller used in the paper
+│   ├── refined_4state/      # legacy public 4-state controller (paper state names)
+│   └── paper_v3/           # paper-aligned new implementation
 ├── tb/                      # 37-vector and equivalence tests
 ├── scripts/                 # Icarus Verilog regression
 ├── docs/                    # paper source and implementation basis

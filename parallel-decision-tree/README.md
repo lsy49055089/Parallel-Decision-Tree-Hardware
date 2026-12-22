@@ -10,11 +10,24 @@
 
 ## 논문 기반 개선 RTL V3
 
-2026년 재구성 버전은 논문 Figure 2 주소 구조, CL/CR 기반 조기 분류, fixed-point 연산 및 병렬 탐색 4-clock 목표를 별도 구현합니다. 기존 6-state/4-state RTL과 검증 기록은 이전 구현의 기록으로 보존됩니다. 2025년 논문 보고값은 이 개선본의 실측 성능이 아닙니다.
+2026년 재구성 버전은 논문 Figure 2 주소 구조, CL/CR 기반 조기 분류, fixed-point 연산 및 병렬 탐색 4-clock 탐색을 별도 구현하고 Icarus RTL 시뮬레이션으로 검증했습니다. 기존 6-state/4-state RTL과 검증 기록은 이전 구현의 기록으로 보존됩니다. 2025년 논문 보고값은 이 개선본의 실측 성능이 아닙니다.
 
 - [V3 설계·검증 명세](docs/paper-v3-restoration.md)
 - [V3 RTL](rtl/paper_v3)
 - [V3 테스트 실행](scripts/run_v3.sh)
+### V3 시뮬레이션 측정 결과
+
+| Leaf depth | 동일 V3 단일 UN | V3 병렬 UN | 사이클 비율 |
+|---|---:|---:|---:|
+| LV2 | 6 | 4 | 1.50× |
+| LV3 | 9 | 8 | 1.125× |
+| LV4 | 12 | 8 | 1.50× |
+
+- 두 fixture 각각 37/37 분류 결과·최종 Leaf ID·탐색 경로/횟수 검증, 네 가지 Case 및 reset/invalid request 검사 통과.
+- 개선 4-state/6-state 배치 완료 edge 차이: 각각 312/348 cycles (37 vectors).
+- 위 세 레벨의 평균 사이클 개선 비율 1.375× (동일 클록 가정). **Vivado 재합성, WNS/Fmax 및 실제 FPGA 시간 개선은 미검증.**
+- [GitHub Actions V3 검증 run 20](https://github.com/lsy49055089/Parallel-Decision-Tree-Hardware/actions/runs/51131709853) · 검증 소스 `4bdb2f8fad15d99bd74de37c4b5d028d0223bf11`.
+
 
 ## 개요
 
@@ -65,8 +78,8 @@
 
 | 버전 | 상태 | 역할 |
 |---|---|---|
-| 6-state FSM | `IDLE · LOAD · PREFETCH · DECIDE · DONE · ADVANCE` | 직접 설계한 6-state 탐색 제어 |
-| 4-state FSM | `LOAD · COMPARE · DECISION · DONE` | 직접 설계한 4-state 탐색 제어 · 논문에 기재 |
+| 6-state FSM | `IDLE · LOAD · PREFETCH · DECIDE · DONE · ADVANCE` | 이전 개발 기반 6-state 공개 구현 |
+| 4-state FSM | `LOAD · COMPARE · DECISION · DONE` | 논문에서 정의한 4-state 흐름의 이전 공개 구현 |
 
 4-state 버전은 `active` 플래그로 LOAD 상태의 대기/실행 여부를 구분하지만 별도의 숨은 FSM 상태는 사용하지 않습니다. 분류 데이터패스와 Logic은 두 버전이 동일합니다.
 
@@ -98,7 +111,7 @@
 | LV4 | 12 | 8 | 1.50× | 33.3% |
 | 논문 평균 | - | - | 1.37× | - |
 
-### RTL 분류·동등성 검사
+### 이전 공개 RTL 분류·동등성 검사 (legacy)
 
 테스트 항목:
 
@@ -151,7 +164,7 @@ bash parallel-decision-tree/scripts/run_iverilog.sh
 
 ### 제어 구조와 검증 범위
 
-6-state와 4-state FSM은 모두 직접 설계했습니다. 논문에는 4-state 제어 흐름을 실었고, 이 저장소에서는 두 FSM에 같은 데이터패스와 37개 검증용 입력 벡터를 적용해 분류 결과를 비교했습니다.
+논문에는 4-state 제어 흐름을 실었으며, 이전 공개 RTL의 두 FSM에는 같은 데이터패스와 37개 검증용 입력 벡터를 적용한 기능 비교를 보존합니다. V3는 별도의 개선 구현입니다.
 
 - [논문 명세와 수치](docs/paper-reference.md)
 - [검증용 트리와 입력 벡터](docs/rtl-verification.md)
@@ -168,8 +181,9 @@ parallel-decision-tree/
 │   │   └── logic_param_prefetch.v
 │   ├── fsm_6state/
 │   │   └── top_prefetch_un3.v
-│   └── refined_4state/
-│       └── top_prefetch_un3_4state.v
+│   ├── refined_4state/
+│   │   └── top_prefetch_un3_4state.v
+│   └── paper_v3/           # paper-aligned new implementation
 ├── tb/
 │   ├── tb_top_prefetch_depth4_scenario.v
 │   └── tb_refined_4state_equivalence.v

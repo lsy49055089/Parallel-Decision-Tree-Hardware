@@ -63,7 +63,7 @@ bash parallel-decision-tree/scripts/run_iverilog.sh        # legacy + v3
 
 - `tb_v3_units`: quantization/부호/overflow, 직접 Leaf, 손자 Leaf, 선택되지 않은 Class 무시, invalid address.
 - `tb_v3_traversal`: 두 fixture 각각 37 vectors, independent expected class and depth, 4-case coverage, actual step count, individual start→done, batch, invalid request and reset.
-- RTL simulator 실행 결과 확인 전에는 PASS나 실측 성능을 주장하지 않는다. 목표는 LV2 6/4, LV3 9/8, LV4 12/8 clocks (mean 1.375x at equal clock periods). 모델 출력은 측정 결과가 아니다.
+- RTL 검증 실행 전에는 PASS나 실측 성능을 주장하지 않는다. 목표는 LV2 6/4, LV3 9/8, LV4 12/8 clocks (mean 1.375x at equal clock periods). 모델 출력은 측정 결과가 아니다.
 
 Vivado (사용자 설치 환경):
 ```bash
@@ -84,4 +84,8 @@ vivado -mode batch -source parallel-decision-tree/scripts/synth_v3.tcl -tclargs 
 
 Both fixtures passed 37/37 classification for single, improved 4-state, and improved 6-state controllers; all four cases covered. V3 batch completion edge differences = 312 (4-state), 348 (6-state) including batch scheduling overhead. Prior common-datapath legacy tests still report 293/255 for the older controllers with a different traversal/state schedule. These batch values are not the single-vs-parallel speedup. Arithmetic mean of the three cycle ratios = 1.375x, **cycle ratio at equal clock periods only**. Vivado timing and true hardware speedup pending.
 
-Follow-up adds assertions for actual selected leaf IDs, in-flight reset and no-debug synthesis wrappers; those changes require their own CI result.
+## Follow-up CI evidence
+
+[GitHub Actions run 20](https://github.com/lsy49055089/Parallel-Decision-Tree-Hardware/actions/runs/51131709853) on `4bdb2f8fad15d99bd74de37c4b5d028d0223bf11` **PASS**. See job log: all 74 independent fixtures/vectors report actual_leaf, expected class, path, depth and measured cycles. Final Leaf IDs are asserted in all three designs. The two 37-vector batch tests and invalid-request/in-flight reset tests passed, as did legacy regressions. The measured 6/4, 9/8 and 12/8 cycles and V3 312/348 batch cycles were unchanged.
+
+No-debug equal single-vector synthesis wrappers are provided. Vivado is not installed in the current execution environment; Tcl syntax was checked with mock commands, but neither synthesis nor WNS/Fmax is measured. Original learned weights/thresholds and full qmult/qadd source remain unavailable. The new measurement pertains to these two deterministic fixtures, not the complete historical experiment.

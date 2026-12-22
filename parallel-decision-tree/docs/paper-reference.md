@@ -1,5 +1,7 @@
 # Paper Reference
 
+The paper values below are historical reported results, not new V3 synthesis or device measurements. See [V3 restoration and simulation](paper-v3-restoration.md) for the independently tested reconstruction.
+
 ## Publication
 
 - **Korean title:** 병렬 구조 기반 결정트리 하드웨어 설계 및 분석
@@ -33,7 +35,7 @@ Each Universal Node includes attribute/threshold storage, child-class informatio
 001 LOAD → 010 COMPARE → 011 DECISION → 100 DONE
 ```
 
-The final paper and poster both present this four-state flow. The repository's `refined_4state` implementation follows this specification. Both the six-state and four-state controllers were designed by SeungYeol Lee. The paper describes the four-state flow; the repository retains both controllers for functional comparison.
+The final paper and poster both present this four-state flow. The repository's legacy `refined_4state` uses these state names; its traversal timing is not evidence of the paper's four-cycle round. The research design and later public controller implementations are distinguished from the original full source, which has not been recovered. The paper describes the four-state flow; the repository retains both controllers for functional comparison.
 
 ## Four Logic Cases
 
