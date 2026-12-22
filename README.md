@@ -42,7 +42,7 @@
 ### 시스템 구조
 
 <p align="center">
-  <img src="./assets/architecture-paper.svg" alt="Parallel Decision Tree architecture" width="100%">
+  <img src="./assets/parallel-decision-tree-architecture-monochrome.png" alt="Parallel Decision Tree architecture" width="100%">
 </p>
 
 - 공유 I-Memory와 AD-Memory에서 입력 및 노드 주소를 세 UN에 전달합니다.
