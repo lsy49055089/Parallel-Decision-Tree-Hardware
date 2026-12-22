@@ -58,7 +58,7 @@ module v3_c_memory #(parameter PAPER_TREE=0)(
             1: CR=2'd0;
             3: CR=2'd1;
             5: begin CL=2'd2; CR=PAPER_TREE ? 2'd3 : 2'd1; end
-            6: begin CL=PAPER_TREE ? 2'd0 : 2'd0; CR=PAPER_TREE ? 2'd1 : 2'd3; end
+            6: begin CL=2'd0; CR=PAPER_TREE ? 2'd1 : 2'd3; end
             7: begin CL=PAPER_TREE ? 2'd0 : 2'd1; CR=2'd2; end
             12: begin CL=2'd2; CR=PAPER_TREE ? 2'd1 : 2'd0; end
             default: begin CL=2'd3; CR=2'd3; end

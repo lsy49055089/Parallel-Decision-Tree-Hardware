@@ -10,13 +10,13 @@ module v3_fixture_test #(parameter PAPER_TREE=0)(output reg finished);
     wire [5:0] cur4,cur6;
     wire [1:0] c4,c6,cs,step4,step6;
     wire [2:0] state4,state6,case4,case6;
-    wire [4:0] node4,node6,nodes,round4,round6;
+    wire [4:0] node4,node6,nodes,round4,round6,leaf4,leaf6,leafs;
     wire launch4,launch6,launchs,commit4,commit6,commits;
     v3_parallel #(.PAPER_TREE(PAPER_TREE),.SIX_STATE(0)) P4(clock,reset,start,multi_mode,vec,6'd0,6'd36,
-        d4,b4,e4,busy4,cur4,c4,state4,node4,launch4,commit4,round4,step4,case4);
+        d4,b4,e4,busy4,cur4,c4,state4,node4,launch4,commit4,round4,step4,case4,leaf4);
     v3_parallel #(.PAPER_TREE(PAPER_TREE),.SIX_STATE(1)) P6(clock,reset,start,multi_mode,vec,6'd0,6'd36,
-        d6,b6,e6,busy6,cur6,c6,state6,node6,launch6,commit6,round6,step6,case6);
-    v3_single #(.PAPER_TREE(PAPER_TREE)) S(clock,reset,start && !multi_mode,vec,busys,ds,es,cs,nodes,launchs,commits);
+        d6,b6,e6,busy6,cur6,c6,state6,node6,launch6,commit6,round6,step6,case6,leaf6);
+    v3_single #(.PAPER_TREE(PAPER_TREE)) S(clock,reset,start && !multi_mode,vec,busys,ds,es,cs,nodes,launchs,commits,leafs);
     integer cycles=0;
     always @(posedge clock) cycles=cycles+1;
     function integer exp_leaf;
@@ -122,23 +122,23 @@ module v3_fixture_test #(parameter PAPER_TREE=0)(output reg finished);
                     n6=n6+1;steps6=steps6+step6;
                 end
                 if(d4) begin
-                    if(t4>=0||c4!==exp_class(i)||state4!==3'd4) $fatal(1,"4-state Class/DONE failure");
+                    if(t4>=0||c4!==exp_class(i)||leaf4!==exp_leaf(i)||state4!==3'd4) $fatal(1,"4-state Class/DONE failure");
                     t4=cycles-first_cycle;
                 end
                 if(d6) begin
-                    if(t6>=0||c6!==exp_class(i)||state6!==3'd4) $fatal(1,"6-state Class/DONE failure");
+                    if(t6>=0||c6!==exp_class(i)||leaf6!==exp_leaf(i)||state6!==3'd4) $fatal(1,"6-state Class/DONE failure");
                     t6=cycles-first_cycle;
                 end
                 if(ds) begin
-                    if(ts>=0||cs!==exp_class(i)) $fatal(1,"single Class/DONE failure");
+                    if(ts>=0||cs!==exp_class(i)||leafs!==exp_leaf(i)) $fatal(1,"single Class/DONE failure");
                     ts=cycles-first_cycle;
                 end
             end
             if(ns!=depth || n4!=(depth+1)/2 || n6!=n4 || steps4!=depth || steps6!=depth ||
                 ts!=3*depth || t4!=4*((depth+1)/2) || t6!=t4)
                 $fatal(1,"cycle/traversal mismatch fixture=%0d vec=%0d depth=%0d cycles S/P4/P6=%0d/%0d/%0d",PAPER_TREE,i,depth,ts,t4,t6);
-            $display("V3 fixture=%0d vec=%0d expected_leaf=%0d class=%0d depth=%0d single=%0d parallel4=%0d parallel6=%0d rounds=%0d",
-                PAPER_TREE,i,exp_leaf(i),exp_class(i),depth,ts,t4,t6,n4);
+            $display("V3 fixture=%0d vec=%0d actual_leaf=%0d class=%0d depth=%0d single=%0d parallel4=%0d parallel6=%0d rounds=%0d",
+                PAPER_TREE,i,leaf4,exp_class(i),depth,ts,t4,t6,n4);
         end
         if(cases_seen!==4'b1111) $fatal(1,"missing case coverage fixture=%0d mask=%b",PAPER_TREE,cases_seen);
         // Batch scheduling: test back-to-back vectors (no external reset).
@@ -152,11 +152,11 @@ module v3_fixture_test #(parameter PAPER_TREE=0)(output reg finished);
             @(posedge clock);#1;
             if(e4||e6||cycles-bstart>700) $fatal(1,"batch timeout/error");
             if(d4) begin
-                if(cur4!==batch4[5:0]||c4!==exp_class(batch4)||state4!==3'd4) $fatal(1,"batch4 mismatch");
+                if(cur4!==batch4[5:0]||c4!==exp_class(batch4)||leaf4!==exp_leaf(batch4)||state4!==3'd4) $fatal(1,"batch4 mismatch");
                 batch4=batch4+1;
             end
             if(d6) begin
-                if(cur6!==batch6[5:0]||c6!==exp_class(batch6)||state6!==3'd4) $fatal(1,"batch6 mismatch");
+                if(cur6!==batch6[5:0]||c6!==exp_class(batch6)||leaf6!==exp_leaf(batch6)||state6!==3'd4) $fatal(1,"batch6 mismatch");
                 batch6=batch6+1;
             end
             if(b4) begin if(!d4||batch4!=37) $fatal(1,"batch4 completion invalid"); bend4=cycles-bstart;end
@@ -172,6 +172,18 @@ module v3_fixture_test #(parameter PAPER_TREE=0)(output reg finished);
         @(negedge clock);start=0;
         reset=1; @(posedge clock); #1;
         if(e4||e6||es||busy4||busy6||busys||d4||d6||ds) $fatal(1,"reset failed");
+        // Reset during an in-flight traversal and verify no stale completion.
+        @(negedge clock); reset=0; vec=6'd2; start=1;
+        @(posedge clock); #1;
+        if(!launch4||!launch6||!launchs) $fatal(1,"recovery launch missing");
+        @(negedge clock); start=0;
+        @(posedge clock); #1;
+        @(negedge clock); reset=1;
+        @(posedge clock); #1;
+        if(busy4||busy6||busys||d4||d6||ds) $fatal(1,"in-flight reset failed");
+        @(negedge clock); reset=0;
+        repeat(5) begin @(posedge clock); #1; if(d4||d6||ds) $fatal(1,"stale completion after reset"); end
+        $display("PASS fixture=%0d invalid request and in-flight reset",PAPER_TREE);
         finished=1;
     end
 endmodule

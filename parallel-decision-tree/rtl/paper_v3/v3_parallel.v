@@ -15,7 +15,8 @@ module v3_parallel #(parameter PAPER_TREE=0, SIX_STATE=0)(
     output reg vector_start_dbg,round_commit_dbg,
     output reg [4:0] round_node_dbg,
     output reg [1:0] step_mode_dbg,
-    output reg [2:0] case_id_dbg
+    output reg [2:0] case_id_dbg,
+    output reg [4:0] leaf_node_dbg
 );
     localparam S_IDLE=3'b000,S_LOAD=3'b001,S_COMPARE=3'b010,
                S_DECISION=3'b011,S_COMMIT=3'b100,S_ADVANCE=3'b101;
@@ -40,7 +41,7 @@ module v3_parallel #(parameter PAPER_TREE=0, SIX_STATE=0)(
         .direction(d3),.valid(v3),.class_out(c3),.next_node(n3),.CL(),.CR(),.score());
 
     // COMPARE: one result epoch across all three UNs (C-shadow CL/CR included).
-    reg d1_q,v1_q,v2_q,v3_q;
+    reg d1_q,d2_q,d3_q,v1_q,v2_q,v3_q;
     reg [1:0] cl_q,cr_q,c2_q,c3_q;
     reg [4:0] n1_q,n2_q,n3_q;
     wire sel_valid,sel_leaf;
@@ -55,6 +56,7 @@ module v3_parallel #(parameter PAPER_TREE=0, SIX_STATE=0)(
     reg [1:0] sel_class_q,sel_step_q;
     reg [4:0] sel_next_q;
     reg [2:0] sel_case_q;
+    reg [4:0] sel_leaf_addr_q;
 
     task accept_request;
         begin
@@ -66,7 +68,7 @@ module v3_parallel #(parameter PAPER_TREE=0, SIX_STATE=0)(
                 cur_vec_id<=multi_mode ? first_vec_id : vector_id;
                 last_q<=multi_mode ? last_vec_id : vector_id;
                 current_node_dbg<=5'd0;
-                result_class<=2'd3; busy<=1'b1; error<=1'b0;
+                result_class<=2'd3; leaf_node_dbg<=31; busy<=1'b1; error<=1'b0;
                 vector_start_dbg<=1'b1;
                 state_dbg<=S_LOAD;
             end
@@ -76,7 +78,7 @@ module v3_parallel #(parameter PAPER_TREE=0, SIX_STATE=0)(
         begin
             if(multi_q && cur_vec_id<last_q) begin
                 cur_vec_id<=cur_vec_id+1'b1; current_node_dbg<=5'd0;
-                result_class<=2'd3; vector_start_dbg<=1'b1; state_dbg<=S_LOAD;
+                result_class<=2'd3; leaf_node_dbg<=31; vector_start_dbg<=1'b1; state_dbg<=S_LOAD;
             end else begin
                 busy<=1'b0; state_dbg<=SIX_STATE ? S_IDLE : S_LOAD;
             end
@@ -89,14 +91,14 @@ module v3_parallel #(parameter PAPER_TREE=0, SIX_STATE=0)(
             cur_vec_id<=0; last_q<=0; multi_q<=0; result_class<=2'd3;
             state_dbg<=SIX_STATE ? S_IDLE : S_LOAD; current_node_dbg<=0;
             vector_start_dbg<=0; round_commit_dbg<=0; round_node_dbg<=0;
-            step_mode_dbg<=0; case_id_dbg<=0;
+            step_mode_dbg<=0; case_id_dbg<=0; leaf_node_dbg<=31;
             x_q<=0; p_q<=31; l_q<=31; r_q<=31;
             pl_q<=31; pr_q<=31; ll_q<=31; lr_q<=31; rl_q<=31; rr_q<=31;
-            d1_q<=0; v1_q<=0; v2_q<=0; v3_q<=0;
+            d1_q<=0; d2_q<=0; d3_q<=0; v1_q<=0; v2_q<=0; v3_q<=0;
             cl_q<=3; cr_q<=3; c2_q<=3; c3_q<=3;
             n1_q<=31; n2_q<=31; n3_q<=31;
             sel_valid_q<=0; sel_leaf_q<=0; sel_class_q<=3;
-            sel_next_q<=31; sel_step_q<=0; sel_case_q<=0;
+            sel_next_q<=31; sel_step_q<=0; sel_case_q<=0; sel_leaf_addr_q<=31;
         end else begin
             done<=0; batch_done<=0; vector_start_dbg<=0; round_commit_dbg<=0;
             case(state_dbg)
@@ -110,7 +112,7 @@ module v3_parallel #(parameter PAPER_TREE=0, SIX_STATE=0)(
                     end
                 end
                 S_COMPARE: begin
-                    d1_q<=d1; v1_q<=v1; v2_q<=v2; v3_q<=v3;
+                    d1_q<=d1; d2_q<=d2; d3_q<=d3; v1_q<=v1; v2_q<=v2; v3_q<=v3;
                     cl_q<=cl1; cr_q<=cr1; c2_q<=c2; c3_q<=c3;
                     n1_q<=n1; n2_q<=n2; n3_q<=n3;
                     state_dbg<=S_DECISION;
@@ -118,6 +120,9 @@ module v3_parallel #(parameter PAPER_TREE=0, SIX_STATE=0)(
                 S_DECISION: begin
                     sel_valid_q<=sel_valid; sel_leaf_q<=sel_leaf; sel_class_q<=sel_class;
                     sel_next_q<=sel_next; sel_step_q<=sel_step; sel_case_q<=sel_case;
+                    // Independent leaf-ID trace for verification, not functional selection.
+                    sel_leaf_addr_q<=sel_leaf ? (sel_step==1 ? (d1_q ? pr_q : pl_q) :
+                        (d1_q ? (d3_q ? rr_q : rl_q) : (d2_q ? lr_q : ll_q))) : 5'd31;
                     state_dbg<=S_COMMIT;
                 end
                 S_COMMIT: begin
@@ -128,7 +133,7 @@ module v3_parallel #(parameter PAPER_TREE=0, SIX_STATE=0)(
                         round_commit_dbg<=1'b1; round_node_dbg<=p_q;
                         step_mode_dbg<=sel_step_q; case_id_dbg<=sel_case_q;
                         if(sel_leaf_q && sel_class_q!=2'd3) begin
-                            result_class<=sel_class_q; done<=1'b1;
+                            result_class<=sel_class_q; leaf_node_dbg<=sel_leaf_addr_q; done<=1'b1;
                             batch_done<=multi_q && cur_vec_id==last_q;
                         end else if(!sel_leaf_q && sel_next_q!=5'd31 && sel_next_q!=p_q) begin
                             current_node_dbg<=sel_next_q; state_dbg<=S_LOAD;

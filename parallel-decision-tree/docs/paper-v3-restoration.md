@@ -71,3 +71,17 @@ vivado -mode batch -source parallel-decision-tree/scripts/synth_v3.tcl -tclargs 
 vivado -mode batch -source parallel-decision-tree/scripts/synth_v3.tcl -tclargs v3_parallel 13.10 xc7a35tcpg236-1
 ```
 동일 clock/part에서 post-synthesis WNS, utilization, timing report를 수집한다. Clock-only constraint는 실제 보드의 I/O 제약/route timing 검증을 대체하지 않는다. WNS가 음수이면 13.10ns timing closure로 판단하지 않는다. Vivado 및 실제 Fmax 검증이 끝나기 전에는 FPGA 성능 향상을 주장하지 않는다.
+
+## Initial CI evidence
+
+[GitHub Actions run 19](https://github.com/lsy49055089/Parallel-Decision-Tree-Hardware/actions/runs/51131187142) on `8c08368692c4176af6b0a86188542d9f521dc72d` returned success, with actual RTL start-to-done cycle counts:
+
+| LV | Single | V3 parallel | Cycles ratio |
+|---|---:|---:|---:|
+| 2 | 6 | 4 | 1.50 |
+| 3 | 9 | 8 | 1.125 |
+| 4 | 12 | 8 | 1.50 |
+
+Both fixtures passed 37/37 classification for single, improved 4-state, and improved 6-state controllers; all four cases covered. V3 batch completion edge differences = 312 (4-state), 348 (6-state) including batch scheduling overhead. Prior common-datapath legacy tests still report 293/255 for the older controllers with a different traversal/state schedule. These batch values are not the single-vs-parallel speedup. Arithmetic mean of the three cycle ratios = 1.375x, **cycle ratio at equal clock periods only**. Vivado timing and true hardware speedup pending.
+
+Follow-up adds assertions for actual selected leaf IDs, in-flight reset and no-debug synthesis wrappers; those changes require their own CI result.

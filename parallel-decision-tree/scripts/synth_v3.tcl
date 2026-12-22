@@ -18,11 +18,9 @@ set fh [open $xdc w]
 puts $fh "create_clock -name sys_clk -period $period \[get_ports clock\]"
 close $fh
 read_xdc $xdc
-if {$top eq "v3_parallel"} {
-    synth_design -top $top -part $part -generic {PAPER_TREE=1 SIX_STATE=0}
-} else {
-    synth_design -top $top -part $part -generic {PAPER_TREE=1}
-}
+# Same no-debug single-vector top interface for synthesis.
+set synth_top "${top}_synth"
+synth_design -top $synth_top -part $part -generic {PAPER_TREE=1}
 report_utilization -file [file join $out_dir utilization.rpt]
 report_timing_summary -delay_type min_max -file [file join $out_dir timing_summary.rpt]
 report_timing -delay_type max -max_paths 10 -file [file join $out_dir critical_paths.rpt]
