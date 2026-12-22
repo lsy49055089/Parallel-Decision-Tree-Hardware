@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // Each fixture has an independent, explicit expected leaf/class/depth table.
 // No expected output is read from the DUT's memories.
-module v3_fixture_test #(parameter PAPER_TREE=0)(output reg finished);
+module dt_fixture_test #(parameter PAPER_TREE=0)(output reg finished);
     reg clock=0;
     always #5 clock=~clock;
     reg reset=1,start=0,multi_mode=0;
@@ -12,11 +12,11 @@ module v3_fixture_test #(parameter PAPER_TREE=0)(output reg finished);
     wire [2:0] state4,state6,case4,case6;
     wire [4:0] node4,node6,nodes,round4,round6,leaf4,leaf6,leafs;
     wire launch4,launch6,launchs,commit4,commit6,commits;
-    v3_parallel #(.PAPER_TREE(PAPER_TREE),.SIX_STATE(0)) P4(clock,reset,start,multi_mode,vec,6'd0,6'd36,
+    parallel_un3 #(.PAPER_TREE(PAPER_TREE),.SIX_STATE(0)) P4(clock,reset,start,multi_mode,vec,6'd0,6'd36,
         d4,b4,e4,busy4,cur4,c4,state4,node4,launch4,commit4,round4,step4,case4,leaf4);
-    v3_parallel #(.PAPER_TREE(PAPER_TREE),.SIX_STATE(1)) P6(clock,reset,start,multi_mode,vec,6'd0,6'd36,
+    parallel_un3 #(.PAPER_TREE(PAPER_TREE),.SIX_STATE(1)) P6(clock,reset,start,multi_mode,vec,6'd0,6'd36,
         d6,b6,e6,busy6,cur6,c6,state6,node6,launch6,commit6,round6,step6,case6,leaf6);
-    v3_single #(.PAPER_TREE(PAPER_TREE)) S(clock,reset,start && !multi_mode,vec,busys,ds,es,cs,nodes,launchs,commits,leafs);
+    single_un #(.PAPER_TREE(PAPER_TREE)) S(clock,reset,start && !multi_mode,vec,busys,ds,es,cs,nodes,launchs,commits,leafs);
     integer cycles=0;
     always @(posedge clock) cycles=cycles+1;
     function integer exp_leaf;
@@ -137,7 +137,7 @@ module v3_fixture_test #(parameter PAPER_TREE=0)(output reg finished);
             if(ns!=depth || n4!=(depth+1)/2 || n6!=n4 || steps4!=depth || steps6!=depth ||
                 ts!=3*depth || t4!=4*((depth+1)/2) || t6!=t4)
                 $fatal(1,"cycle/traversal mismatch fixture=%0d vec=%0d depth=%0d cycles S/P4/P6=%0d/%0d/%0d",PAPER_TREE,i,depth,ts,t4,t6);
-            $display("V3 fixture=%0d vec=%0d actual_leaf=%0d class=%0d depth=%0d single=%0d parallel4=%0d parallel6=%0d rounds=%0d",
+            $display("fixture=%0d vec=%0d actual_leaf=%0d class=%0d depth=%0d single=%0d parallel4=%0d parallel6=%0d rounds=%0d",
                 PAPER_TREE,i,leaf4,exp_class(i),depth,ts,t4,t6,n4);
         end
         if(cases_seen!==4'b1111) $fatal(1,"missing case coverage fixture=%0d mask=%b",PAPER_TREE,cases_seen);
@@ -188,13 +188,13 @@ module v3_fixture_test #(parameter PAPER_TREE=0)(output reg finished);
     end
 endmodule
 
-module tb_v3_traversal;
-    wire legacy_done,paper_done;
-    v3_fixture_test #(.PAPER_TREE(0)) legacy(legacy_done);
-    v3_fixture_test #(.PAPER_TREE(1)) paper(paper_done);
+module tb_traversal;
+    wire regression_done,paper_done;
+    dt_fixture_test #(.PAPER_TREE(0)) regression(regression_done);
+    dt_fixture_test #(.PAPER_TREE(1)) paper(paper_done);
     initial begin
-        wait(legacy_done && paper_done);
-        $display("PASS V3 traversal: both fixtures, 4 clocks per parallel round; 3 clocks per sequential node");
+        wait(regression_done && paper_done);
+        $display("PASS traversal: both fixtures, 4 clocks per parallel round; 3 clocks per sequential node");
         $finish;
     end
     initial begin #40000; $fatal(1,"global timeout"); end

@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module v3_decision(
+module dt_decision(
     input wire internal_valid,direction,
     input wire [4:0] adL,adR,
     input wire [1:0] CL,CR,
@@ -20,7 +20,7 @@ module v3_decision(
     end
 endmodule
 
-module v3_un #(parameter PAPER_TREE=0)(
+module dt_un #(parameter PAPER_TREE=0)(
     input wire [31:0] attr_bus,
     input wire [4:0] node,adL,adR,
     output wire direction, valid,
@@ -32,10 +32,10 @@ module v3_un #(parameter PAPER_TREE=0)(
     wire [31:0] weights;
     wire signed [9:0] thold;
     wire internal_valid;
-    v3_a_memory A_Memory(node,internal_valid,weights,thold);
-    v3_c_memory #(.PAPER_TREE(PAPER_TREE)) C_Memory(node,CL,CR);
-    v3_m2 M2(attr_bus,weights,thold,score,direction);
-    v3_decision Decision(internal_valid,direction,adL,adR,CL,CR,valid,class_out,next_node);
+    dt_a_memory A_Memory(node,internal_valid,weights,thold);
+    dt_c_memory #(.PAPER_TREE(PAPER_TREE)) C_Memory(node,CL,CR);
+    dt_m2 M2(attr_bus,weights,thold,score,direction);
+    dt_decision Decision(internal_valid,direction,adL,adR,CL,CR,valid,class_out,next_node);
 endmodule
 
 // Input signals must be from a single, registered COMPARE epoch.
@@ -43,7 +43,7 @@ endmodule
 // step_mode = actual number of internal-node decisions consumed (1 or 2);
 // leaf_hit qualifies a class; invalid response is never reported as leaf.
 // Parent C-shadow = latched CL/CR, direct leaf has priority over speculation.
-module v3_selection(
+module dt_selection(
     input wire parent_valid,parent_dir,
     input wire [1:0] parent_CL,parent_CR,
     input wire [4:0] parent_next,

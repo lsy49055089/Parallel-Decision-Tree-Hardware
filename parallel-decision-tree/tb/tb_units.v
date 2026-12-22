@@ -1,13 +1,13 @@
 `timescale 1ns/1ps
-module tb_v3_units;
+module tb_units;
     reg [31:0] x,w;
     reg signed [9:0] thold;
     wire signed [10:0] score;
     wire direction;
-    v3_m2 arithmetic(x,w,thold,score,direction);
+    dt_m2 arithmetic(x,w,thold,score,direction);
     reg [7:0] a,b;
     wire [7:0] q;
-    v3_qmult mult(a,b,q);
+    dt_qmult mult(a,b,q);
     reg pv,pd,lv,rv;
     reg [1:0] cl,cr,lc,rc;
     reg [4:0] pn,ln,rn,l_next,r_next;
@@ -15,7 +15,7 @@ module tb_v3_units;
     wire [1:0] cls,step;
     wire [4:0] nxt;
     wire [2:0] ci;
-    v3_selection sel(pv,pd,cl,cr,pn,ln,rn,lv,rv,lc,rc,l_next,r_next,valid,leaf,cls,step,nxt,ci);
+    dt_selection sel(pv,pd,cl,cr,pn,ln,rn,lv,rv,lc,rc,l_next,r_next,valid,leaf,cls,step,nxt,ci);
     initial begin
         x={8'hfd,8'h03,8'hff,8'h01};w={4{8'd8}};thold=10'sd2;
         a=127;b=127; #1;
@@ -41,7 +41,7 @@ module tb_v3_units;
         // Invalid parent must block even if child class is valid.
         pv=0;pn=2;rc=2;#1;
         if(valid||leaf) $fatal(1,"invalid parent accepted");
-        $display("PASS V3 units: Q4.4 sign/wrap, direct leaf, grandchild leaf, speculative exclusion, invalid address");
+        $display("PASS units: Q4.4 sign/wrap, direct leaf, grandchild leaf, speculative exclusion, invalid address");
         $finish;
     end
 endmodule

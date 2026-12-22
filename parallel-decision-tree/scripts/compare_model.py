@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reference for Figure 2 and legacy fixtures; not RTL simulation."""
+"""Independent reference for Figure 2 and regression fixtures; not RTL simulation."""
 from collections import defaultdict
 
 COMMON = {0:(1,2),1:(3,4),2:(5,6),3:(7,8)}

@@ -17,5 +17,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
-      - name: Run 6-state and 4-state regression tests
+      - name: Run arithmetic, traversal and controller regression tests
         run: bash parallel-decision-tree/scripts/run_iverilog.sh

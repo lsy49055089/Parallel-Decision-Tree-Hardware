@@ -1,10 +1,10 @@
 # From repository root:
-# vivado -mode batch -source parallel-decision-tree/scripts/synth_v3.tcl -tclargs v3_parallel 13.10 xc7a35tcpg236-1
-# Repeat using v3_single. Clock-constrained internal paths only; no board I/O
+# vivado -mode batch -source parallel-decision-tree/scripts/synth.tcl -tclargs parallel_un3 13.10 xc7a35tcpg236-1
+# Repeat using single_un. Clock-constrained internal paths only; no board I/O
 # constraints or implementation timing is claimed. Outputs go to build/.
 set project_dir [file normalize [file join [file dirname [info script]] ..]]
 set top [lindex $argv 0]
-if {$top ni {v3_parallel v3_single}} { error "top must be v3_parallel or v3_single" }
+if {$top ni {parallel_un3 single_un}} { error "top must be parallel_un3 or single_un" }
 set period [lindex $argv 1]
 if {$period eq ""} { set period 13.10 }
 set part [lindex $argv 2]
@@ -12,7 +12,9 @@ if {$part eq ""} { set part xc7a35tcpg236-1 }
 set out_dir [file join $project_dir build synth_$top]
 file mkdir $out_dir
 create_project -in_memory -part $part
-read_verilog [glob [file join $project_dir rtl paper_v3 *.v]]
+foreach dir {core parallel sequential synth} {
+    read_verilog [glob [file join $project_dir rtl $dir *.v]]
+}
 set xdc [file join $out_dir clock.xdc]
 set fh [open $xdc w]
 puts $fh "create_clock -name sys_clk -period $period \[get_ports clock\]"

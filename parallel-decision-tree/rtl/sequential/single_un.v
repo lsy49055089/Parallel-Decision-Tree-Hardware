@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // Fair sequential reference using the same fixture and UN datapath.
 // Three clocks per internal node: LOAD -> COMPARE -> COMMIT.
-module v3_single #(parameter PAPER_TREE=0)(
+module single_un #(parameter PAPER_TREE=0)(
     input wire clock,reset,start,
     input wire [5:0] vector_id,
     output reg busy,done,error,
@@ -15,14 +15,14 @@ module v3_single #(parameter PAPER_TREE=0)(
     reg [5:0] vec_q;
     wire [31:0] x_mem;
     wire [4:0] adL,adR;
-    v3_i_memory #(.PAPER_TREE(PAPER_TREE)) I_Memory(vec_q,x_mem);
-    v3_ad_memory #(.PAPER_TREE(PAPER_TREE)) AD_Memory(.node(current_node),.adL(adL),.adR(adR),.leftL(),.leftR(),.rightL(),.rightR());
+    dt_i_memory #(.PAPER_TREE(PAPER_TREE)) I_Memory(vec_q,x_mem);
+    dt_ad_memory #(.PAPER_TREE(PAPER_TREE)) AD_Memory(.node(current_node),.adL(adL),.adR(adR),.leftL(),.leftR(),.rightL(),.rightR());
     reg [31:0] x_q;
     reg [4:0] node_q,adL_q,adR_q;
     wire valid,direction;
     wire [1:0] cls;
     wire [4:0] nxt;
-    v3_un #(.PAPER_TREE(PAPER_TREE)) UN1(.attr_bus(x_q),.node(node_q),.adL(adL_q),.adR(adR_q),
+    dt_un #(.PAPER_TREE(PAPER_TREE)) UN1(.attr_bus(x_q),.node(node_q),.adL(adL_q),.adR(adR_q),
         .valid(valid),.class_out(cls),.next_node(nxt),.direction(direction),.CL(),.CR(),.score());
     reg valid_q;
     reg [1:0] cls_q;

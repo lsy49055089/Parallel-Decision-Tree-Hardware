@@ -1,6 +1,6 @@
 # Paper Reference
 
-The paper values below are historical reported results, not new V3 synthesis or device measurements. See [V3 restoration and simulation](paper-v3-restoration.md) for the independently tested reconstruction.
+The values below are the results reported in the 2025 conference paper, not measurements of the current public RTL. See [RTL design and verification](rtl-design.md) for the separate December 2026 RTL simulation.
 
 ## Publication
 
@@ -35,15 +35,15 @@ Each Universal Node includes attribute/threshold storage, child-class informatio
 001 LOAD → 010 COMPARE → 011 DECISION → 100 DONE
 ```
 
-The final paper and poster both present this four-state flow. The repository's legacy `refined_4state` uses these state names; its traversal timing is not evidence of the paper's four-cycle round. The research design and later public controller implementations are distinguished from the original full source, which has not been recovered. The paper describes the four-state flow; the repository retains both controllers for functional comparison.
+The final paper and poster present this four-state flow. The current public parallel controller uses the fourth state (COMMIT, code 100) for both next-node updates and valid-class completion. Its timing is documented separately in [RTL design and verification](rtl-design.md).
 
 ## Four Logic Cases
 
 | Case | Left Child | Right Child | Behavior |
 |---:|---|---|---|
-| 1 | Node | Node | Continue with the selected child node |
-| 2 | Node | Leaf | Select next node or class by direction |
-| 3 | Leaf | Node | Select class or next node by direction |
+| 1 | Node | Node | Use the selected child UN result: class or next node |
+| 2 | Node | Leaf | Select direct class or selected child UN result by direction |
+| 3 | Leaf | Node | Select direct class or selected child UN result by direction |
 | 4 | Leaf | Leaf | Select class and finish traversal |
 
 ## Paper-Reported Synthesis Results
@@ -88,7 +88,7 @@ The poster describes ModelSim-based checks for:
 - class agreement with a Python reference model;
 - synchronized output timing.
 
-The current repository adds a reproducible Icarus Verilog regression with 37 vectors and direct 6-state/4-state equivalence checks. This is new repository evidence and is not presented as the original ModelSim result.
+The current repository includes a reproducible Icarus Verilog regression with two 37-vector synthetic fixtures and direct sequential/parallel 4-state/6-state comparisons. This is new repository evidence and is not presented as the original ModelSim result.
 
 ## Future Work Recorded in the Sources
 

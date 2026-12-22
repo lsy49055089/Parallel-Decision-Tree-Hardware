@@ -1,8 +1,8 @@
 `timescale 1ns/1ps
-// PAPER_TREE=0: legacy regression topology and class map.
-// PAPER_TREE=1: exact Figure 2 topology, reconstructed class/weight fixture.
+// PAPER_TREE=0: regression topology and class map.
+// PAPER_TREE=1: exact Figure 2 topology, synthetic class/weight fixture.
 // 31 and 3 are reserved invalid node/class encodings.
-module v3_ad_memory #(parameter PAPER_TREE=0)(
+module dt_ad_memory #(parameter PAPER_TREE=0)(
     input wire [4:0] node,
     output wire [4:0] adL, adR, leftL, leftR, rightL, rightR
 );
@@ -27,7 +27,7 @@ module v3_ad_memory #(parameter PAPER_TREE=0)(
     assign {rightL,rightR}=pair(adR);
 endmodule
 
-module v3_a_memory(
+module dt_a_memory(
     input wire [4:0] node,
     output reg internal_valid,
     output reg [31:0] weights,
@@ -46,7 +46,7 @@ module v3_a_memory(
     end
 endmodule
 
-module v3_c_memory #(parameter PAPER_TREE=0)(
+module dt_c_memory #(parameter PAPER_TREE=0)(
     input wire [4:0] node,
     output reg [1:0] CL,CR
 );
@@ -66,7 +66,7 @@ module v3_c_memory #(parameter PAPER_TREE=0)(
     end
 endmodule
 
-module v3_i_memory #(parameter PAPER_TREE=0)(
+module dt_i_memory #(parameter PAPER_TREE=0)(
     input wire [5:0] vec_id,
     output reg [31:0] attr_bus
 );
