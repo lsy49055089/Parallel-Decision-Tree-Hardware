@@ -21,3 +21,6 @@ iverilog -g2012 -Wall \
   -o "$BUILD_DIR/tb_equivalence.out" \
   $COMMON_RTL "$SIX_RTL" "$FOUR_RTL" "$PROJECT_DIR/tb/tb_refined_4state_equivalence.v"
 vvp "$BUILD_DIR/tb_equivalence.out"
+
+# Paper-aligned v3 regression (legacy tests above remain unchanged).
+bash "$PROJECT_DIR/scripts/run_v3.sh"

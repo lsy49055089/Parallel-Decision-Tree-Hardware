@@ -8,6 +8,14 @@
 
 [개요](#개요) · [담당 역할](#담당-역할) · [설계·구현](#설계구현) · [검증 결과](#검증-결과) · [실행 방법](#실행-방법)
 
+## 논문 기반 개선 RTL V3
+
+2026년 재구성 버전은 논문 Figure 2 주소 구조, CL/CR 기반 조기 분류, fixed-point 연산 및 병렬 탐색 4-clock 목표를 별도 구현합니다. 기존 6-state/4-state RTL과 검증 기록은 이전 구현의 기록으로 보존됩니다. 2025년 논문 보고값은 이 개선본의 실측 성능이 아닙니다.
+
+- [V3 설계·검증 명세](docs/paper-v3-restoration.md)
+- [V3 RTL](rtl/paper_v3)
+- [V3 테스트 실행](scripts/run_v3.sh)
+
 ## 개요
 
 | 항목 | 내용 |
@@ -46,7 +54,7 @@
 
 | Case | Left Child | Right Child | Result |
 |---:|---|---|---|
-| 1 | Node | Node | 선택된 자식 node로 탐색 계속 |
+| 1 | Node | Node | 선택된 자식의 연산 결과에 따라 next node 또는 class |
 | 2 | Node | Leaf | next node 또는 class 선택 |
 | 3 | Leaf | Node | class 또는 next node 선택 |
 | 4 | Leaf | Leaf | class 확정 후 탐색 종료 |
